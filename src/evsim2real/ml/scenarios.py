@@ -53,7 +53,7 @@ def rare_scenarios(trips, count=12, percentile=1.0, seed=0, attempts=500):
     described = pd.DataFrame([describe_trip(t) for t in trips])[list(DESCRIPTORS)]
     mean, std = described.mean().to_numpy(), described.std().to_numpy() + 1e-9
     z = (described.to_numpy() - mean) / std
-    fits = [GaussianMixture(k, covariance_type="full", reg_covar=1e-2, random_state=seed).fit(z)
+    fits = [GaussianMixture(n_components=k, covariance_type="full", reg_covar=1e-2, random_state=seed).fit(z)
             for k in range(1, 6)]
     mixture = min(fits, key=lambda m: m.bic(z))
     threshold = np.percentile(mixture.score_samples(z), percentile)

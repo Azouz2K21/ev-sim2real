@@ -32,7 +32,7 @@ def build(base_frame, simulator, controller, params, train=320, test=80, select=
 
     x_scale, y_scale = StandardScaler().fit(x[:train]), StandardScaler().fit(y[:train])
     candidates = {
-        "neural network": MLPRegressor((64, 64), activation="tanh", solver="lbfgs", alpha=1e-3,
+        "neural network": MLPRegressor(hidden_layer_sizes=(64, 64), activation="tanh", solver="lbfgs", alpha=1e-3,
                                        max_iter=3000, random_state=seed),
     }
     network = candidates["neural network"].fit(x_scale.transform(x[:train]), y_scale.transform(y[:train]))
