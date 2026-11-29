@@ -24,6 +24,12 @@ jobs:
         run: |
           python examples/make_example_log.py
           python -m evsim2real check -c configs/csv_example.yaml -o runs/ci-csv
+      - name: Build the package and run it from a clean environment
+        run: |
+          pip wheel . --no-deps -w dist
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/pip" install -q dist/*.whl
+          "$RUNNER_TEMP/clean/bin/evsim2real" check -c configs/csv_example.yaml -o runs/ci-wheel
       - uses: actions/upload-artifact@v7
         if: matrix.python-version == '3.12'
         with:

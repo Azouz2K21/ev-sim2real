@@ -2,6 +2,10 @@
 
 **Check, tune and verify an electric-vehicle simulator against real vehicle logs.**
 
+[![tests](https://github.com/Azouz2K21/ev-sim2real/actions/workflows/ci.yml/badge.svg)](https://github.com/Azouz2K21/ev-sim2real/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/Azouz2K21/ev-sim2real)](https://github.com/Azouz2K21/ev-sim2real/releases/latest)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 ## In plain terms
 
 A **simulator** is a computer copy of a car: give it the speed and the road, and it predicts what the

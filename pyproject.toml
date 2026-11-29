@@ -4,9 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evsim2real"
-version = "0.1.0"
+version = "1.0.0"
 description = "Check, tune and verify an EV simulator against real vehicle logs"
 readme = "README.md"
+authors = [{name = "Mohamed Azouz"}]
 license = {text = "MIT"}
 requires-python = ">=3.9"
 dependencies = [
@@ -22,6 +23,9 @@ dependencies = [
 [project.optional-dependencies]
 fastsim = ["fastsim==2.1.5"]
 test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/Azouz2K21/ev-sim2real"
 
 [project.scripts]
 evsim2real = "evsim2real.__main__:main"
