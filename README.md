@@ -330,7 +330,7 @@ z_{k+1} = z_k - \frac{I_k\,\Delta t}{3600\,Q}
 ```
 
 $z$ is state of charge, $U(z)$ a non-decreasing piecewise-linear curve fitted together with $R$ by
-bounded least squares, and $Q$ (Ah) the median of $\int I\,dt / (3600\,\Delta z)$ over trips that
+bounded least squares, and $Q$ (Ah) the median of $`\int I\,dt / (3600\,\Delta z)`$ over trips that
 use at least 10 % charge.
 
 ### Thermal
