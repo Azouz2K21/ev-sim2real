@@ -1,0 +1,38 @@
+# CUPRA Born (58 kWh, rear motor), the vehicles in the TUM telemetry dataset.
+# Used for the thermal model only. These logs have no battery current, torque or road
+# elevation, so road-load values stay at the reference figures below and are not fitted.
+name: cupra_born_58
+
+identity:
+  model: "CUPRA Born 58 kWh"
+  vehicle_ids: ["CUP1", "CUP2", "CUP3", "CUP4", "CUP5"]
+  pack_voltage_range_v: [320, 455]
+
+constants:
+  gear_ratio: 11.5
+  wheel_radius_m: 0.34
+  max_motor_torque_nm: 310.0
+  max_motor_power_w: 150000.0
+  max_brake_force_n: 18000.0
+  rotating_mass_factor: 1.05
+  regen_fade_low_mps: 1.5
+  regen_fade_high_mps: 5.0
+  max_current_a: 450.0
+  ocv_soc: [0.0, 0.5, 1.0]
+  ocv_v: [345.0, 397.0, 450.0]
+  battery_resistance_ohm: 0.09
+  capacity_ah: 150.0
+
+parameters:
+  mass_kg: {value: 1850, unit: kg, source: "kerb weight about 1750 kg plus driver"}
+  cda_m2: {value: 0.64, unit: m^2, source: "Cd about 0.27 times about 2.36 m^2"}
+  crr: {value: 0.0095, source: reference}
+  crr_temp_coeff: {value: 0.006, source: reference}
+  driveline_eff: {value: 0.96, source: reference}
+  loss_constant_w: {value: 300, source: reference}
+  loss_copper_w_per_nm2: {value: 0.08, source: reference}
+  loss_iron_w_per_rads: {value: 1.5, source: reference}
+  regen_fraction: {value: 0.8, source: reference}
+  regen_max_w: {value: 100000, source: reference}
+  aux_w: {value: 0, source: "auxiliary power is measured in these logs"}
+  hvac_scale: {value: 1.0, source: reference}

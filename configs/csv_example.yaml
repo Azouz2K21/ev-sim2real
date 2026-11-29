@@ -1,0 +1,17 @@
+# Bring your own log. Run `python examples/make_example_log.py` first.
+vehicle: configs/leaf_2013.yaml
+registry: csv_registry.jsonl
+dataset: {kind: csv, path: runs/example_log.csv, mapping: examples/log_mapping.yaml, vehicle_id: "10"}
+split: [0.70, 0.15, 0.15]
+online: {drift: 0.05}
+falsification: {iterations: 3, population: 4}
+surrogate: {train: 80, test: 30}
+thermal: {enabled: false}
+fastsim: false
+seed: 0
+gates:
+  energy_error_median_pct: {max: 10.0}
+  power_rmse_kw: {max: 5.0}
+  power_r2: {min: 0.80}
+  soc_end_mae_pts: {max: 2.0}
+  voltage_rmse_v: {max: 6.0}

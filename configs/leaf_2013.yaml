@@ -1,0 +1,62 @@
+# 2013 Nissan Leaf, the three battery-electric vehicles in the Vehicle Energy Dataset.
+# "source" says where a starting value comes from. Tunable values are only starting points:
+# the pipeline estimates them from the logs, held near the prior where the data cannot tell.
+name: nissan_leaf_2013
+
+identity:
+  model: "Nissan Leaf (2013), 24 kWh"
+  vehicle_ids: ["10", "455", "541"]
+  pack_voltage_range_v: [270, 410]
+  battery_capacity_ah: 66.2
+  capacity_tolerance: 0.30   # used-car batteries lose capacity
+
+constants:
+  gear_ratio: 7.94
+  wheel_radius_m: 0.316
+  max_motor_torque_nm: 254.0
+  max_motor_power_w: 80000.0
+  max_brake_force_n: 12000.0
+  rotating_mass_factor: 1.05
+  regen_fade_low_mps: 1.5
+  regen_fade_high_mps: 5.0
+  max_current_a: 260.0
+  # Battery voltage model. Replaced by a fit to the logs during the battery stage.
+  ocv_soc: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+  ocv_v: [320.0, 355.0, 370.0, 378.0, 390.0, 402.0]
+  battery_resistance_ohm: 0.10
+  capacity_ah: 60.0
+
+parameters:
+  mass_kg:
+    {value: 1600, low: 1500, high: 1850, unit: kg, source: "dataset weight class 3500 lb including driver"}
+  cda_m2:
+    {value: 0.66, low: 0.50, high: 0.85, prior_std: 0.04, unit: m^2, tunable: true,
+     source: "Cd 0.28-0.29 times about 2.3 m^2 frontal area"}
+  crr:
+    {value: 0.0095, low: 0.006, high: 0.016, prior_std: 0.0015, unit: "-", tunable: true,
+     source: "typical low-rolling-resistance passenger tyre"}
+  crr_temp_coeff:
+    {value: 0.006, low: 0.0, high: 0.015, prior_std: 0.003, unit: "1/K", tunable: true,
+     source: "passenger tyres change rolling resistance by roughly 0.6-1 % per kelvin"}
+  driveline_eff:
+    {value: 0.96, low: 0.90, high: 0.99, unit: "-", source: "single-speed reduction gear"}
+  loss_constant_w:
+    {value: 300, low: 0, high: 1500, prior_std: 150, unit: W, tunable: true,
+     source: "inverter switching and control losses while moving"}
+  loss_copper_w_per_nm2:
+    {value: 0.12, low: 0.02, high: 0.40, prior_std: 0.05, unit: "W/Nm^2", tunable: true,
+     source: "winding (copper) loss; about 7 kW at full torque"}
+  loss_iron_w_per_rads:
+    {value: 1.2, low: 0.0, high: 6.0, unit: "W/(rad/s)",
+     source: "iron loss rising with motor speed; fixed because, like rolling resistance, it scales with speed and cannot be separated from crr"}
+  regen_fraction:
+    {value: 0.80, low: 0.30, high: 1.0, prior_std: 0.15, unit: "-", tunable: true,
+     source: "share of braking power the motor takes before the friction brakes"}
+  regen_max_w:
+    {value: 30000, low: 10000, high: 60000, unit: W, source: "assumed regenerative power limit"}
+  aux_w:
+    {value: 350, low: 0, high: 1500, prior_std: 200, unit: W, tunable: true,
+     source: "12 V systems; cabin heating and A/C are taken from the log"}
+  hvac_scale:
+    {value: 1.0, low: 0.8, high: 1.5, prior_std: 0.15, unit: "-", tunable: true,
+     source: "battery draw per watt of logged heater or A/C power (conversion losses, sensor scale)"}

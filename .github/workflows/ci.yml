@@ -1,0 +1,30 @@
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[test]"
+      - run: pytest -q
+      - name: Pipeline on synthetic data
+        run: python -m evsim2real run -c configs/demo.yaml --quick -o runs/ci
+      - name: Adjust the parameters with newer logs
+        run: python -m evsim2real update -c configs/demo_update.yaml
+      - name: Bring-your-own-log path
+        run: |
+          python examples/make_example_log.py
+          python -m evsim2real check -c configs/csv_example.yaml -o runs/ci-csv
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: demo-report
+          path: runs/ci/report.html

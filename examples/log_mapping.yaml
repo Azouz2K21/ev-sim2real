@@ -1,0 +1,14 @@
+# Which column is which signal, and in what unit. `scale: -1` flips a sign convention:
+# this pipeline counts discharge current as positive.
+trip_column: TripNo
+# start_column: StartedAt   # date or number per trip, if each trip's clock restarts and the file is not in order
+time: {column: t_ms, unit: ms}
+signals:
+  speed_mps: {column: VehSpd_kph, unit: km/h}
+  elevation_m: {column: Alt_m}
+  ambient_c: {column: OAT_C}
+  batt_voltage_v: {column: PackV}
+  batt_current_a: {column: PackI, scale: -1}
+  soc: {column: SOC_pct, unit: "%"}
+  heater_w: {column: HeaterW}
+  ac_w: {column: ACW}

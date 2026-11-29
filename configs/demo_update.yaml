@@ -1,0 +1,9 @@
+# "The same car a few months later, on softer tyres": new synthetic logs in which rolling
+# resistance has changed. Run configs/demo.yaml first, then:
+#   python -m evsim2real update -c configs/demo_update.yaml
+vehicle: configs/leaf_2013.yaml
+registry: demo_registry.jsonl
+dataset: {kind: synthetic, trips: 20, seconds: 600, lag_s: 0.6, seed: 21, truth: {crr: 0.0130}}
+online: {drift: 0.3}
+gates:
+  energy_error_median_pct: {max: 5.0}
