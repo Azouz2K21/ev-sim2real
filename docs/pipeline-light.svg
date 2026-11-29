@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="452" viewBox="0 0 920 452" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker>
+<marker id="loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969da"/></marker>
+</defs>
+<text x="20" y="22" font-size="14" font-weight="700" fill="#1f2328">Full run<tspan font-weight="400" font-size="12" fill="#59636e" dx="12">evsim2real run  ·  inputs: simulator, controller, vehicle logs</tspan></text>
+<rect x="20" y="36" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="96.0" y="61" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Pre-flight gate</text>
+<text x="96.0" y="80" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">do logs match the sim?</text>
+<rect x="202" y="36" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="278.0" y="61" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Time alignment</text>
+<text x="278.0" y="80" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">delay model, not log</text>
+<rect x="384" y="36" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="460.0" y="61" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Fit physics</text>
+<text x="460.0" y="80" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">8 parameters ± σ</text>
+<rect x="566" y="36" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#bc4c00" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="642.0" y="61" font-size="14" fill="#bc4c00" text-anchor="middle" font-weight="600">ML correction</text>
+<text x="642.0" y="80" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">learns log − physics</text>
+<rect x="748" y="36" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="824.0" y="61" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Verify</text>
+<text x="824.0" y="80" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">on later trips</text>
+<path d="M172 65.0 L200 65.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M354 65.0 L382 65.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M536 65.0 L564 65.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M718 65.0 L746 65.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<text x="642.0" y="110" font-size="11" fill="#bc4c00" text-anchor="middle" font-weight="400">battery power only; not in the loops below</text>
+<text x="20" y="148" font-size="14" font-weight="700" fill="#1f2328">Update loop<tspan font-weight="400" font-size="12" fill="#59636e" dx="12">evsim2real update  ·  physics parameters only</tspan></text>
+<rect x="20" y="162" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="96.0" y="187" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">New logs</text>
+<text x="96.0" y="206" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">unseen trips only</text>
+<rect x="202" y="162" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="278.0" y="187" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Pre-flight gate</text>
+<text x="278.0" y="206" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">fail: nothing changes</text>
+<rect x="384" y="162" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+<text x="460.0" y="187" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Predict, then learn</text>
+<text x="460.0" y="206" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">Kalman filter, per trip</text>
+<rect x="566" y="162" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+<text x="642.0" y="187" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Promotion gate</text>
+<text x="642.0" y="206" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">on errors before learning</text>
+<rect x="748" y="162" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+<text x="824.0" y="187" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Version registry</text>
+<text x="824.0" y="206" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">parameters and lineage</text>
+<path d="M172 191.0 L200 191.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M354 191.0 L382 191.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M536 191.0 L564 191.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M718 191.0 L746 191.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M824.0 94 L824.0 160" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<text x="816.0" y="132" font-size="11" fill="#59636e" text-anchor="end" font-weight="400">promoted if physics alone passes</text>
+<path d="M824.0 220 L824.0 246 L460.0 246 L460.0 222" fill="none" stroke="#0969da" stroke-width="1.6" marker-end="url(#loop)"/>
+<text x="642.0" y="263" font-size="11" fill="#0969da" text-anchor="middle" font-weight="400">the next update starts from the latest promoted version</text>
+<text x="20" y="310" font-size="14" font-weight="700" fill="#1f2328">Stress loop<tspan font-weight="400" font-size="12" fill="#59636e" dx="12">closed-loop simulation on the fitted physics</tspan></text>
+<rect x="20" y="324" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+<text x="96.0" y="349" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Controller</text>
+<text x="96.0" y="368" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">sets the pedal</text>
+<rect x="202" y="324" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+<text x="278.0" y="349" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Vehicle simulator</text>
+<text x="278.0" y="368" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">speed, current, charge</text>
+<rect x="384" y="324" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="460.0" y="349" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Search for failure</text>
+<text x="460.0" y="368" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">worst-case drives</text>
+<rect x="566" y="324" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="642.0" y="349" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Fix controller</text>
+<text x="642.0" y="368" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">add a current limit</text>
+<rect x="748" y="324" width="152" height="58" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="824.0" y="349" font-size="14" fill="#1f2328" text-anchor="middle" font-weight="600">Search again</text>
+<text x="824.0" y="368" font-size="12" fill="#59636e" text-anchor="middle" font-weight="400">is the limit held?</text>
+<path d="M172 342 L200 342" fill="none" stroke="#0969da" stroke-width="1.6" marker-end="url(#loop)"/>
+<path d="M202 364 L174 364" fill="none" stroke="#0969da" stroke-width="1.6" marker-end="url(#loop)"/>
+<path d="M354 353.0 L382 353.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M536 353.0 L564 353.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M718 353.0 L746 353.0" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#flow)"/>
+<path d="M642.0 382 L642.0 408 L96.0 408 L96.0 384" fill="none" stroke="#0969da" stroke-width="1.6" marker-end="url(#loop)"/>
+<text x="369.0" y="425" font-size="11" fill="#0969da" text-anchor="middle" font-weight="400">the fix is written by hand and switched on when the limit is broken</text>
+</svg>

@@ -224,8 +224,21 @@ class Pipeline:
             table[name], kept[name] = summary, (per_trip, series)
             self.log(f"  {name:38s} energy err {summary['energy_error_median_pct']:5.1f}% (median)  "
                      f"power RMSE {summary['power_rmse_kw']:.2f} kW  R2 {summary['power_r2']:.3f}")
+        # is each improvement larger than the luck of which trips ended up in the test set?
+        gains = []
+        for better, worse in (("calibrated physics", "untuned physics"),
+                              ("calibrated + ML residual", "untuned physics"),
+                              ("calibrated + ML residual", "calibrated physics"),
+                              ("calibrated physics", "calibrated, gravity ignored"),
+                              ("calibrated physics", "calibrated, time offset ignored")):
+            found = metrics.paired_gain(kept[worse][0], kept[better][0])
+            gains.append({"model": better, "over": worse, **found})
+            energy, power = found["energy_error_median_pct"], found["power_rmse_kw"]
+            self.log(f"  {better} over {worse}: energy {energy['gain']:+.1f} points "
+                     f"[{energy['low']:+.1f}, {energy['high']:+.1f}], power {power['gain']:+.2f} kW "
+                     f"[{power['low']:+.2f}, {power['high']:+.2f}]")
         final = "calibrated + ML residual"
-        self.results["verification"] = {"test_set": table, "final_model": final,
+        self.results["verification"] = {"test_set": table, "final_model": final, "gains": gains,
                                         "gates": metrics.apply_gates(table[final], self.config["gates"]),
                                         # the registry stores parameters, so they must pass on their own
                                         "parameter_gates": metrics.apply_gates(table["calibrated physics"],

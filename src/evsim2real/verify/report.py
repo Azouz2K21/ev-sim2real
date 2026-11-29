@@ -47,6 +47,18 @@ def write(results, out_dir):
     parts.append(_table([{"metric": g["metric"], "value": g["value"], "limit": g["limit"],
                           "result": "PASS" if g["passed"] else "FAIL"} for g in gates]))
 
+    if results["verification"].get("gains"):
+        parts.append("<h2>Is each improvement real? 95 % bootstrap intervals over test trips</h2>")
+
+        def interval(g):
+            verdict = "" if g["low"] > 0 or g["high"] < 0 else ", not separable from zero"
+            return f"{g['gain']:+.2f} [{g['low']:+.2f}, {g['high']:+.2f}]{verdict}"
+
+        parts.append(_table([{"model": g["model"], "compared with": g["over"],
+                              "energy error gain (points)": interval(g["energy_error_median_pct"]),
+                              "power RMSE gain (kW)": interval(g["power_rmse_kw"])}
+                             for g in results["verification"]["gains"]]))
+
     if results["verification"].get("parameter_gates"):
         promoted = "promoted" if results.get("registry_promoted") else "recorded, not promoted"
         parts.append(f"<h2>Calibrated parameters on their own (registry): {promoted}</h2>")

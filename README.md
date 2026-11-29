@@ -2,30 +2,26 @@
 
 **Check, tune and verify an electric-vehicle simulator against real vehicle logs.**
 
-Give it three things: a **simulator**, a **controller** and **logs from a real vehicle**. It first
-checks that they describe the same thing. If they do, it tunes the simulator's parameters, learns
-what the physics still misses, tests the result on later trips, searches for conditions that
-break the controller, and keeps adjusting the parameters as new logs arrive.
+## In plain terms
 
-Machine learning does not replace the physics here. It sits beside it, with limits.
+A **simulator** is a computer copy of a car: give it the speed and the road, and it predicts what the
+battery does. It is only useful if it matches the real car, and it never matches exactly. This
+project takes a simulator, a **controller** (the software that works the pedal) and **recordings from
+real cars**, and then:
 
-```mermaid
-flowchart LR
-    S[Simulator] --> C
-    K[Controller] --> C
-    L[Vehicle logs] --> C
-    C{Pre-flight<br/>checks} -- FAIL --> X[Stop: nothing is tuned]
-    C -- pass --> A[Time alignment]
-    A --> F[Calibrate parameters<br/>+ battery model]
-    F --> T[Track trip by trip]
-    F --> H[ML residual<br/>with guard rails]
-    H --> V[Verify on later trips<br/>gates, intervals, ablations]
-    V --> N[Sensor noise model]
-    N --> R[Rare scenarios<br/>falsify, fix, re-verify<br/>surrogate]
-    R --> TH[Thermal model]
-    TH --> P[(Version registry<br/>+ HTML report)]
-    NEW[New logs] --> C2{Pre-flight} --> U[Update parameters] --> P
-```
+1. **checks** that they describe the same thing, before changing anything;
+2. **tunes** the simulator so its predictions are closer to the recordings;
+3. **measures** how wrong it still is, on drives it was not tuned on;
+4. **stresses** it with hard or rare drives, to find where the controller misbehaves without risking a car;
+5. **re-tunes** the physics each time you give it newer recordings.
+
+Machine learning does not replace the physics here. A learned correction is used to predict and to
+verify; the update loop and the closed-loop tests run on physics alone.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pipeline-dark.svg">
+  <img alt="Three paths. A full run checks the logs, aligns them, fits the physics, adds an ML correction and verifies on later trips. The update loop learns physics parameters from new logs and stores versions. The stress loop drives the simulator with the controller, finds a failure, fixes it and searches again." src="docs/pipeline-light.svg" width="920">
+</picture>
 
 - [Results on real logs](#results-on-real-logs)
 - [Quick start](#quick-start)
@@ -57,14 +53,19 @@ Three 2013 Nissan Leafs, 306 trips, 52 hours, 1,690 km. Each car's trips are spl
 
 **Read this honestly:**
 
-- **Tuning gained little on later trips.** A physics model with sensible published values was
-  already close. On the training trips, calibration removed an overall energy shortfall
-  (−7.9 % → −0.5 %), but second-by-second error barely moved.
-- **Gravity and time alignment matter more than tuning** for second-by-second power: leaving out
-  gravity costs 1.15 kW of RMSE and ignoring the time offset 0.54 kW. (Ignoring gravity does not
-  hurt the median *trip* energy, probably because climbs and descents largely cancel over a trip.)
-- **The ML residual is what gets under the 10 % energy gate.** Calibrated physics alone scores
-  10.09 % and misses it, so the registry records those parameters but does **not** promote them.
+- **Tuning gained nothing measurable in trip energy.** A physics model with sensible published values
+  was already close. The median went from 10.9 % to 10.1 % (calibrated) and 9.2 % (with ML), but
+  resampling the 46 trips puts the gain of the last one anywhere from −2.6 to +4.4 points (95 %
+  interval). On the training trips, calibration did remove an overall energy shortfall
+  (−7.9 % → −0.5 %).
+- **The ML correction gives a small, consistent gain in second-by-second power:** 3.82 → 3.70 kW
+  RMSE (95 % interval of the gain: 0.09 to 0.14 kW). Calibration alone did not change it.
+- **Gravity and time alignment matter far more than tuning:** leaving out gravity costs 1.15 kW of
+  RMSE (1.00 to 1.30) and ignoring the time offset 0.54 kW (0.46 to 0.62). Neither moves the median
+  *trip* energy measurably.
+- **The 10 % energy gate is passed with the ML correction (9.2 %) and missed without it (10.09 %)**,
+  a difference within the noise above. The registry stores parameters, so it judges them without ML
+  and does **not** promote them.
 - **Tuning on one car did not transfer to another.** Fitted on car 455 and tested on car 10, the
   median energy error stayed at 16.3 %. The predicted energy for car 10 is about 18 % short of
   what it used. Nothing from car 10 is used: the battery model and time offset are also learned
@@ -482,7 +483,8 @@ not yet injected into the closed-loop runs.
 capped, sized on validation trips, and **switched off** wherever speed, acceleration, grade or
 temperature leave the range seen in training, so physics answers alone there. If it does not
 improve the validation trips it is not applied at all. It is not given the logged state of charge
-during a trip, only the starting value.
+during a trip, only the starting value. It is not used in the closed loop, the stress tests or
+`update`.
 
 **Rare scenarios.** A Gaussian mixture learns the joint distribution of seven trip descriptors.
 It asks for unlikely combinations, and each is turned into a drivable trace by bending the most
@@ -526,6 +528,8 @@ candidates are re-run with the full simulation before anything is reported.
 - **Split by time**: each car's test trips come after its fitting and validation trips.
 - **Gates** fixed in the config and reported whether or not they pass.
 - **Ablations** to show what each ingredient is worth.
+- **Is a gain real?** The same test trips are resampled for both models, giving a 95 % interval for
+  each improvement. An interval that includes zero is reported as no measurable gain.
 - **Another vehicle** and an **independent simulator** (FASTSim) for comparison.
 - **Prediction intervals** by split conformal prediction. Widths come per load band from the
   validation trips that played no part in choosing the residual; on later test trips the 90 %
@@ -574,7 +578,8 @@ src/evsim2real/
   pipeline.py           the stages
   continuous.py         adjust parameters with new logs
 examples/               plug-in simulator, controller and log mapping
-tests/                  32 tests
+docs/                   figures and the diagram script
+tests/                  33 tests
 ```
 
 ## Data and credits

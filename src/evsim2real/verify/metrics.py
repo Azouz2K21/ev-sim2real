@@ -27,7 +27,7 @@ def evaluate(trips, predict_power, params_for):
                "ambient_c": float(frame["ambient_c"].mean()), "energy_wh": truth, "energy_sim_wh": energy,
                "energy_error_pct": 100.0 * (energy - truth) / max(abs(truth), ENERGY_FLOOR_WH),
                "power_rmse_w": float(np.sqrt(np.mean((power - logged) ** 2))),
-               "power_mae_w": float(np.mean(np.abs(power - logged)))}
+               "power_mae_w": float(np.mean(np.abs(power - logged))), "samples": len(frame)}
         extra = {"batt_power_w": power}
         if "soc" in frame:
             soc, current = battery.integrate_soc(power, frame["soc"].iloc[0], 1.0, params)
@@ -56,6 +56,33 @@ def evaluate(trips, predict_power, params_for):
         summary["soc_end_mae_pts"] = float(table["soc_end_error_pts"].abs().mean())
         summary["voltage_rmse_v"] = float(np.sqrt(np.mean(table["voltage_rmse_v"] ** 2)))
     return summary, table, series
+
+
+def paired_gain(before, after, resamples=10000, seed=0):
+    """How much `after` improves on `before` on the same trips, with a 95 % bootstrap interval.
+
+    Both are per-trip tables from evaluate(). Whole trips are resampled, the same ones for both
+    models. An interval that includes zero means these trips cannot tell the two apart.
+    """
+    a = before.set_index("trip_id")
+    b = after.set_index("trip_id").loc[a.index]
+    count = a["samples"].to_numpy(float)
+    picks = np.random.default_rng(seed).integers(0, len(a), (resamples, len(a)))
+    everything = np.arange(len(a))[None, :]
+
+    def energy(table, rows):
+        return np.median(np.abs(table["energy_error_pct"].to_numpy())[rows], axis=1)
+
+    def power(table, rows):
+        squared = table["power_rmse_w"].to_numpy() ** 2 * count
+        return np.sqrt(squared[rows].sum(axis=1) / count[rows].sum(axis=1)) / 1000
+
+    result = {}
+    for name, measure in (("energy_error_median_pct", energy), ("power_rmse_kw", power)):
+        low, high = np.percentile(measure(a, picks) - measure(b, picks), [2.5, 97.5])
+        result[name] = {"gain": float(measure(a, everything)[0] - measure(b, everything)[0]),
+                        "low": float(low), "high": float(high)}
+    return result
 
 
 def apply_gates(summary, gates):
